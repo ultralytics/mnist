@@ -1,8 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
-Ultralytics MNIST (AGPL-3.0) is a PyTorch sandbox for trying small convolutional networks, MLPs, and pretrained ResNets on the MNIST digit database and on a few related Ultralytics classification experiments. It is scratch research code — standalone scripts, no package, no tests.
+PyTorch sandbox for small CNNs, MLPs, and pretrained ResNets on MNIST and a few related Ultralytics classification experiments. Standalone scripts, no package, no tests.
 
 ## Core Principles (CRITICAL)
 
@@ -31,21 +29,26 @@ After opening a PR:
 ## Commands
 
 ```bash
-pip3 install -U -r requirements.txt # numpy, torch, torchvision, opencv-python, h5py, scipy, tqdm
-python3 train.py                    # trains ConvNetb for 20 epochs on the bundled data/MNIST*.mat
+pip3 install -U -r requirements.txt
+python3 train.py # ConvNetb, 20 epochs on the bundled data/MNISTtrain.mat and data/MNISTtest.mat (~35 s/epoch on CPU)
 ```
 
-Only `train.py` runs on a clean checkout. `train_resnet.py`, `train_sandd.py`, `train_xview_classes.py`, and `detect.py` need local datasets or checkpoints that are not in the repository, plus `pretrainedmodels` for the ResNet paths. There is no test suite; CI is `.github/workflows/format.yml` (Ruff, docformatter, Prettier, codespell auto-applied to PR branches) and `cla.yml`.
+- Only `train.py` runs on a clean checkout. `train_sandd.py` (`data/sandd_training_data.mat`), `train_resnet.py` and `detect.py` (local image folders, `pretrainedmodels`), and `train_xview_classes.py` (an `.h5` chip file) need data or packages that are not in the repo.
+- CI is only `format.yml` (Ultralytics Actions: Ruff, docformatter, Prettier, codespell, lychee) and `cla.yml`; nothing runs the code.
 
-## Architecture
+## Where to look
 
-- `models.py` holds every network: `MLP`, `ConvNeta`, `ConvNetb` (the MNIST default), plus `SANDD` and `WAVE2` reused from the [sandd](https://github.com/ultralytics/sandd) and [wave](https://github.com/ultralytics/wave) detector experiments.
-- `train.py` is the reference loop: `scipy.io.loadmat` on the bundled `data/MNISTtrain.mat` / `data/MNISTtest.mat`, `create_batches` for batching, Adam, and `patienceStopper` for early stopping. The other `train_*.py` scripts are copies of this loop pointed at different data and models.
-- `utils/utils.py` holds the shared helpers (`create_batches`, `split_data`, `normalize`, `patienceStopper`); `utils/torch_utils.py` holds `init_seeds`, `select_device`, `model_info`, `fuse_conv_and_bn`, and `load_classifier` (lazily imports `pretrainedmodels`); `utils/google_utils.py` wraps Google Drive and GCS transfers.
-- `Dockerfile` builds on `nvcr.io/nvidia/pytorch` and is used for GPU runs of `train_resnet.py`; the comment block at the bottom is the collection of build/run one-liners.
+- `models.py`: every network (`MLP`, `ConvNeta`, `ConvNetb` default, plus `SANDD` and `WAVE2` from the sandd and wave experiments).
+- `train.py`: reference loop (`create_batches`, Adam, `patienceStopper`); the other `train_*.py` scripts are adapted copies for other data and models.
+- `utils/utils.py`: `create_batches`, `split_data`, `normalize`, `patienceStopper`; `utils/torch_utils.py`: `init_seeds`, `select_device`, `model_info`, `fuse_conv_and_bn`, `load_classifier` (lazy `pretrainedmodels` import); `utils/google_utils.py`: Google Drive and GCS transfers.
+- `Dockerfile`: `nvcr.io/nvidia/pytorch:19.08-py3` image for GPU runs of `train_resnet.py`; usage one-liners are in its trailing comments.
 
 ## Conventions
 
-- Every Python file starts with `# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license` — Ultralytics Actions adds headers automatically; don't add or revert them manually.
-- Hyperparameters are module-level constants inside `main()`, not CLI flags; there is no argparse in `train.py`. Keep that style rather than introducing a config layer.
-- The training scripts are deliberately independent copies; put anything shared in `utils/` instead of importing one script from another.
+- Hyperparameters are local constants in each script's `main()`; `train.py` has no CLI flags. Keep that style rather than adding a config layer.
+- Training scripts stay independent; share code through `utils/`, never by importing one script from another.
+
+## Pitfalls
+
+- `train.py` optimizes `BCEWithLogitsLoss` on one-hot targets, but the test loss it prints and passes to `patienceStopper` is `CrossEntropyLoss`.
+- `train_xview_classes.py` uses single-dash flags (`-h5_name`, `-resume`); `-resume` has no `type`, so any non-empty value is truthy.
