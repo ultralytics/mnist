@@ -20,8 +20,8 @@ def main():
     torch_utils.init_seeds()
 
     mat = scipy.io.loadmat("data/sandd_training_data.mat")
-    x = mat["waveforms"]  # inputs (nx512) [waveform1 waveform2]
-    y = mat["targets"].ravel()  # outputs (nx4) [position(mm), time(ns), PE, E(MeV)]
+    x = mat["waveforms"]
+    y = mat["targets"].ravel()
     _nz, _nx = x.shape
 
     x, _, _ = normalize(x, 1)  # normalize each input row

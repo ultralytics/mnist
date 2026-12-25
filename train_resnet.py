@@ -62,8 +62,8 @@ def main(model):
 
     print("Creating Train Dataloader...")
     train_loader = create_batches(
-        x=torch.Tensor(x),  # [60000, 1, 28, 28]
-        y=torch.Tensor(y).squeeze().long(),  # [60000]
+        x=torch.Tensor(x),
+        y=torch.Tensor(y).squeeze().long(),
         batch_size=batch_size,
         shuffle=True,
     )

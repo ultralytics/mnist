@@ -26,14 +26,14 @@ class SANDD(nn.Module):
 
     def forward(self, x):  # x.shape = [bs, 400]
         """Defines the forward pass of the neural network, transforming input tensor x of shape [bs, 400] to output
-        shape [bs, 1].
+        shape [bs, n_out].
         """
         x = x.view((-1, 1, 400))  # [bs, 1, 400]
         x = x.unsqueeze(1)  # [bs, 1, 1, 400]
         x = self.layer1(x)  # [bs, 32, 1, 200]
         x = self.layer2(x)  # [bs, 64, 1, 100]
-        x = self.layer3(x)  # [bs, 1, 1, 1]
-        return x.reshape(x.size(0), -1)  # [bs, 1]
+        x = self.layer3(x)  # [bs, n_out, 1, 1]
+        return x.reshape(x.size(0), -1)  # [bs, n_out]
 
 
 #       121  2.6941e-05    0.021642      11.923     0.14201  # var 1
@@ -63,10 +63,10 @@ class WAVE2(nn.Module):
         """
         x = x.view((-1, 2, 256))  # [bs, 2, 256]
         x = x.unsqueeze(1)  # [bs, 1, 2, 256]
-        x = self.layer1(x)  # [bs, 32, 1, 128]
-        x = self.layer2(x)  # [bs, 64, 1, 64]
+        x = self.layer1(x)  # [bs, 32, 3, 128]
+        x = self.layer2(x)  # [bs, 64, 2, 64]
         x = self.layer3(x)
-        return x.reshape(x.size(0), -1)  # [bs, 64*64]
+        return x.reshape(x.size(0), -1)  # [bs, n_out]
 
 
 # Epoch 25: 98.60% test accuracy, 0.0555 test loss (normalize after relu)
