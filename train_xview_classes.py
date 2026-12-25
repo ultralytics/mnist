@@ -142,8 +142,8 @@ class ConvNetb(nn.Module):
         # self.fc = nn.Linear(int(8192/2), num_classes)  # 64 pixels, 4 layer, 64 filters
         self.fully_conv = nn.Conv2d(n * 16, num_classes, kernel_size=4, stride=1, padding=0, bias=True)  # 5 layer s1
 
-    def forward(self, x):  # 500 x 1 x 64 x 64
-        """Performs a forward pass through the network with input tensor x of shape (500 x 1 x 64 x 64)."""
+    def forward(self, x):
+        """Performs a forward pass through the network with input tensor x of shape [bs, 3, 64, 64]."""
         # xa = [x]  # 0 rot
         # xa.append(x.flip(2).flip(3))  # 180 rot
         # xa.append(x.transpose(2, 3).flip(2))  # -90 rot
@@ -181,7 +181,7 @@ class ConvNetb(nn.Module):
         # x = self.layer6(x)
         # x = self.fc(x.reshape(x.size(0), -1))
         x = self.fully_conv(x)
-        return x.squeeze()  # 500 x 60
+        return x.squeeze()  # [bs, num_classes]
 
 
 # @profile
